@@ -1,0 +1,125 @@
+name: FuzzyIOS
+options:
+  minimumXcodeGenVersion: 2.42.0
+  bundleIdPrefix: com.rushilgangisetty
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: 5.10
+    MARKETING_VERSION: 0.2.0
+    CURRENT_PROJECT_VERSION: 1
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    exactVersion: 0.9.20
+targets:
+  FuzzyIOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: FuzzyIOS
+      - path: Shared
+    dependencies:
+      - sdk: libsqlite3.tbd
+      - package: ZIPFoundation
+      - target: FuzzyShareExtension
+        embed: true
+    info:
+      path: FuzzyIOS/Info.plist
+      properties:
+        CFBundleDisplayName: Fuzzy
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        LSSupportsOpeningDocumentsInPlace: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~iphone:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: PDF
+            LSItemContentTypes:
+              - com.adobe.pdf
+            CFBundleTypeRole: Viewer
+          - CFBundleTypeName: EPUB
+            LSItemContentTypes:
+              - org.idpf.epub-container
+            CFBundleTypeRole: Viewer
+          - CFBundleTypeName: Plain Text
+            LSItemContentTypes:
+              - public.plain-text
+              - net.daringfireball.markdown
+            CFBundleTypeRole: Viewer
+          - CFBundleTypeName: Word Document
+            LSItemContentTypes:
+              - org.openxmlformats.wordprocessingml.document
+            CFBundleTypeRole: Viewer
+          - CFBundleTypeName: Kindle MOBI
+            LSItemContentTypes:
+              - com.amazon.mobi8-ebook
+            CFBundleTypeRole: Viewer
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: org.idpf.epub-container
+            UTTypeDescription: EPUB book
+            UTTypeConformsTo:
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - epub
+              public.mime-type:
+                - application/epub+zip
+          - UTTypeIdentifier: com.amazon.mobi8-ebook
+            UTTypeDescription: MOBI ebook
+            UTTypeConformsTo:
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - mobi
+                - azw3
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rushilgangisetty.fuzzyios
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: FuzzyIOS/FuzzyIOS.entitlements
+  FuzzyShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FuzzyShareExtension
+      - path: Shared
+    info:
+      path: FuzzyShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Fuzzy
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsFileWithMaxCount: 10
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 10
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rushilgangisetty.fuzzyios.share
+        CODE_SIGN_ENTITLEMENTS: FuzzyShareExtension/FuzzyShareExtension.entitlements
+        APPLICATION_EXTENSION_API_ONLY: true
+        SKIP_INSTALL: true
+  FuzzyIOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: FuzzyIOSTests
+    dependencies:
+      - target: FuzzyIOS
+      - package: ZIPFoundation
